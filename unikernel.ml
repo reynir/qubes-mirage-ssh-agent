@@ -3,7 +3,7 @@ open Lwt.Infix
 let src = Logs.Src.create "unikernel" ~doc:"Main unikernel code"
 module Log = (val Logs.src_log src : Logs.LOG)
 
-let prefix = "QUBESRPC qubes.SshAgent "
+let prefix = "QUBESRPC qubes.SshAgent"
 
 let with_faraday (f : Faraday.t -> unit) : string =
   let buf = Faraday.create 1024 in
@@ -15,8 +15,8 @@ let bigstring_of_unconsumed { Angstrom.Buffered.buf; len; off } =
 
 let handler ~user command flow : int Lwt.t =
   Log.info (fun f -> f "Connection %S:%S\n" user command);
-  let prefix' = String.sub command 0 (String.length prefix) in
-  if prefix <> prefix'
+  if not (String.starts_with ~prefix:(prefix ^ "+") command
+          || String.starts_with ~prefix:(prefix ^ " ") command)
   then begin Log.info (fun f -> f "Wrong prefix");
     Lwt.return 0 (* Ignore, I guess *) end
   else
